@@ -2769,6 +2769,7 @@ body.os-mode #settings_modal .modal-box > form[method="dialog"] { display:none; 
         <a href="#top" class="sb-item sb-pair-top active" data-nav="home"><i class="fa-solid fa-house"></i><span>Home</span></a>
         <a href="#games" class="sb-item sb-pair-bottom" data-nav="proxies"><i class="fa-solid fa-gamepad"></i><span>Proxies</span></a>
         <button type="button" class="sb-item" data-nav="sxtv" id="sb-sxtv"><i class="fa-solid fa-tv"></i><span>SX TV</span></button>
+        <button type="button" class="sb-item" data-nav="themes" id="sb-themes"><i class="fa-solid fa-palette"></i><span>Themes</span></button>
         <a href="https://discord.gg/knbNdcrzcK" target="_blank" rel="noopener noreferrer" class="sb-item"><i class="fa-brands fa-discord"></i><span>Discord</span></a>
     </nav>
     <div class="sb-bottom">
@@ -2800,6 +2801,51 @@ body.os-mode #settings_modal .modal-box > form[method="dialog"] { display:none; 
 </aside>
 <button type="button" id="sb-open" aria-label="Show sidebar" title="Show sidebar"><i class="fa-solid fa-chevron-right"></i></button>
 <div id="sxtv-view" class="hidden"><iframe id="sxtv-frame" title="SX TV" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<style id="ll-themes-css">
+#themes-view{position:fixed;top:0;right:0;bottom:0;left:var(--sb-w);z-index:95;overflow-y:auto;background-color:var(--background-color);background-image:var(--ll-bgimg,none);background-size:cover;background-position:center;background-attachment:fixed;transition:left .25s ease;}
+#themes-view.hidden{display:none;}
+html.themes-open{overflow:hidden;}
+html.os-only #themes-view{display:none !important;}
+@media (max-width:767px){#themes-view{left:0;}}
+#themes-view .tv-wrap{max-width:920px;margin:0 auto;padding:28px 20px 60px;}
+#themes-view .tv-card{position:relative;padding:22px;border-radius:18px;background:color-mix(in srgb,var(--surface-color) 94%,transparent);border:1px solid color-mix(in srgb,var(--text-color) 14%,transparent);color:var(--text-color);box-shadow:0 14px 40px rgba(0,0,0,.35);}
+#themes-view h2{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;margin:0;}
+#themes-view .tv-sub{margin:6px 0 18px;font-size:14px;color:var(--text-muted);}
+#themes-view .tv-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;border:1px solid color-mix(in srgb,var(--text-color) 14%,transparent);background:transparent;color:var(--text-muted);cursor:pointer;}
+#themes-view .tv-x:hover{color:var(--text-color);border-color:var(--primary-color);}
+#themes-view .tv-presets{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px;}
+#themes-view .tv-pre{display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;color:var(--text-color);border:1px solid color-mix(in srgb,var(--text-color) 12%,transparent);}
+#themes-view .tv-pre i{width:16px;height:16px;border-radius:50%;display:inline-block;}
+#themes-view .tv-pre.on{outline:2px solid var(--primary-color);outline-offset:1px;}
+#themes-view .tv-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 48px;align-items:center;}
+@media (max-width:640px){#themes-view .tv-grid{grid-template-columns:1fr;gap:14px;}}
+#themes-view .tv-row{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:15px;color:var(--text-muted);}
+#themes-view input[type=color]{width:56px;height:30px;padding:0;border:1px solid color-mix(in srgb,var(--text-color) 40%,transparent);border-radius:3px;background:none;cursor:pointer;}
+#themes-view input[type=text]{flex:1;min-width:0;max-width:280px;padding:11px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--text-color) 14%,transparent);background:var(--background-color);color:var(--text-color);font-size:15px;}
+#themes-view input[type=file]{max-width:230px;font-size:14px;color:var(--text-muted);}
+#themes-view input[type=range]{flex:1;max-width:280px;accent-color:var(--primary-color);}
+#themes-view .tv-btns{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;}
+#themes-view .tv-btns button{padding:12px 20px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;background:transparent;color:var(--text-muted);border:1px solid color-mix(in srgb,var(--text-color) 14%,transparent);}
+#themes-view .tv-btns button:hover{color:var(--text-color);border-color:var(--primary-color);}
+</style>
+<div id="themes-view" class="hidden" role="region" aria-label="Themes">
+  <div class="tv-wrap"><section class="tv-card">
+    <button type="button" class="tv-x" id="tv-close" aria-label="Close themes"><i class="fa-solid fa-xmark"></i></button>
+    <h2><i class="fa-solid fa-palette"></i> Theme</h2>
+    <p class="tv-sub">Pick a preset or make your own. Changes save in this browser.</p>
+    <div class="tv-presets" id="tv-presets"></div>
+    <div class="tv-grid">
+      <label class="tv-row">Background color<input type="color" id="tv-bg"></label>
+      <label class="tv-row">Panel color<input type="color" id="tv-pn"></label>
+      <label class="tv-row">Accent color<input type="color" id="tv-ac"></label>
+      <label class="tv-row">Text color<input type="color" id="tv-tx"></label>
+      <label class="tv-row">Wallpaper image link<input type="text" id="tv-url" placeholder="https://..." autocomplete="off" spellcheck="false"></label>
+      <label class="tv-row">Or upload an image<input type="file" id="tv-file" accept="image/*"></label>
+      <label class="tv-row">Darken wallpaper<input type="range" id="tv-dim" min="0" max="90" step="1" value="40"></label>
+    </div>
+    <div class="tv-btns"><button type="button" id="tv-rmwall">Remove wallpaper</button><button type="button" id="tv-reset">Reset theme</button></div>
+  </section></div>
+</div>
 
 
     <!-- twig-include:global/header.html --><!-- Explain: Header with navigation, announcement banner, theme toggle, tab disguise, music toggle, and settings. Online counter added. -->
@@ -5245,13 +5291,6 @@ document.getElementById('suggest_use_original').addEventListener('click',functio
                 <input type="checkbox" id="setting_xmas" class="toggle toggle-primary toggle-lg shrink-0">
             </div>
 
-            <div class="flex items-center justify-between p-5 rounded-3xl border-2 border-[var(--border-color)] bg-[var(--background-color)] shadow-sm">
-                <div class="pr-4">
-                    <div class="font-black text-[var(--text-color)] text-lg">Auto load into OS Mode</div>
-                    <div class="text-sm font-medium text-[var(--text-muted)] mt-1">Open straight into OS Mode whenever you visit the site.</div>
-                </div>
-                <input type="checkbox" id="setting_auto_os" class="toggle toggle-primary toggle-lg shrink-0">
-            </div>
 
             <div class="flex items-center justify-between p-5 rounded-3xl border-2 border-[var(--border-color)] bg-[var(--background-color)] shadow-sm">
                 <div class="pr-4">
@@ -5593,10 +5632,6 @@ if(af)af.addEventListener('submit',function(e){
 
 /* first-visit mode choice */
 
-
-/* settings: auto OS */
-var ao=$('setting_auto_os');
-if(ao){ao.checked=LS.get('ll_auto_os',false);ao.addEventListener('change',function(){LS.set('ll_auto_os',ao.checked);});}
 
 /* Notes (saved) */
 var nt=$('notes_text'),ns=$('notes_status'),nT;
@@ -6015,14 +6050,14 @@ if(sdl)sdl.addEventListener('click',function(){
   function small(){return window.innerWidth<768;}
   function setActive(name){items.forEach(function(it){it.classList.toggle('active',it.getAttribute('data-nav')===name);});}
   function collapse(on,persist){root.classList.toggle('sb-collapsed',on);if(persist!==false)LS.set('ll_sb_collapsed',on);}
-  function closeSX(){root.classList.remove('sxtv-open');if(view)view.classList.add('hidden');}
+  function closeSX(){root.classList.remove('sxtv-open');if(view)view.classList.add('hidden');if(window.__closeThemes)window.__closeThemes();}
   function openSX(){
     if(!view||!frame)return;
     if(!frame.getAttribute('src'))frame.setAttribute('src',SX_URL);
-    view.classList.remove('hidden');root.classList.add('sxtv-open');setActive('sxtv');
+    if(window.__closeThemes)window.__closeThemes();view.classList.remove('hidden');root.classList.add('sxtv-open');setActive('sxtv');
   }
   function spy(){
-    if(root.classList.contains('sxtv-open'))return;
+    if(root.classList.contains('sxtv-open')||root.classList.contains('themes-open'))return;
     var g=document.getElementById('games');if(!g)return;
     setActive(g.getBoundingClientRect().top<window.innerHeight*0.45?'proxies':'home');
   }
@@ -6037,7 +6072,7 @@ if(sdl)sdl.addEventListener('click',function(){
   items.forEach(function(it){
     var n=it.getAttribute('data-nav');
     it.addEventListener('click',function(e){
-      if(n==='home')goHome(e);else if(n==='proxies')goProxies(e);else if(n==='sxtv'){e.preventDefault();openSX();}
+      if(n==='home')goHome(e);else if(n==='proxies')goProxies(e);else if(n==='sxtv'){e.preventDefault();openSX();}else if(n==='themes'){e.preventDefault();if(window.__openThemes)window.__openThemes();}
       if(small())collapse(true,false);
     });
   });
@@ -6051,9 +6086,157 @@ if(sdl)sdl.addEventListener('click',function(){
   spy();
 })();
 
+/* Themes: sidebar tab with presets, custom colors and wallpaper */
+(function(){
+  var root=document.documentElement,KEY='ll_theme',IMG='ll_theme_img';
+  var view=$('themes-view');if(!view)return;
+  var PRE=[
+    ['Midnight','#080d1c','#0f1730','#5b7cff','#e8ecff'],
+    ['Mono','#000000','#141414','#e5e5e5','#ffffff'],
+    ['Ocean','#06121f','#0b2540','#38bdf8','#e6f4ff'],
+    ['Forest','#07140d','#0f2a1a','#4ade80','#e8fff0'],
+    ['Crimson','#12060a','#2a0c14','#fb7185','#ffe9ee'],
+    ['Sunset','#160a10','#2b1220','#fb923c','#fff0e6'],
+    ['Grape','#0d0718','#1c1030','#c084fc','#f5ebff']
+  ];
+  function h2r(h){h=String(h||'').replace('#','');if(h.length===3)h=h.replace(/(.)/g,'$1$1');var n=parseInt(h,16);return isNaN(n)?[0,0,0]:[n>>16&255,n>>8&255,n&255];}
+  function r2h(r){return '#'+r.map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return (v<16?'0':'')+v.toString(16);}).join('');}
+  function mix(a,b,t){var x=h2r(a),y=h2r(b);return r2h([0,1,2].map(function(i){return x[i]*(1-t)+y[i]*t;}));}
+  function rot(hex,deg){var c=h2r(hex),r=c[0]/255,g=c[1]/255,b=c[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,h=0,s=0,d=mx-mn;
+    if(d){s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;}
+    h=(h+deg+360)%360;
+    function f(n){var k=(n+h/30)%12,a=s*Math.min(l,1-l);return (l-a*Math.max(-1,Math.min(k-3,9-k,1)))*255;}
+    return r2h([f(0),f(8),f(4)]);}
+  function norm(v,d){v=String(v||'').trim().toLowerCase();if(/^#[0-9a-f]{3}$/.test(v))v=v.replace(/#(.)(.)(.)/,'#$1$1$2$2$3$3');return /^#[0-9a-f]{6}$/.test(v)?v:d;}
+  function rgba(hex,a){var c=h2r(hex);return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')';}
+
+  var saved=LS.get(KEY,null),img='';
+  try{img=localStorage.getItem(IMG)||'';}catch(e){}
+  var st=saved&&typeof saved==='object'?saved:null;
+  var styleEl=document.createElement('style');styleEl.id='ll-user-theme';document.body.appendChild(styleEl);
+
+  function cur(){
+    if(st)return st;
+    var cs=getComputedStyle(root);
+    return {bg:norm(cs.getPropertyValue('--background-color'),'#080d1c'),pn:norm(cs.getPropertyValue('--surface-color'),'#0f1730'),ac:norm(cs.getPropertyValue('--primary-color'),'#5b7cff'),tx:norm(cs.getPropertyValue('--text-color'),'#e8ecff'),dim:40,url:''};
+  }
+  function wall(c){
+    var u=img||(c.url||'');
+    if(!u)return '';
+    if(!/^(https?:\/\/|data:image\/)/i.test(u))return '';
+    return u.replace(/["\\\n\r]/g,'');
+  }
+  function apply(){
+    if(!st){root.classList.remove('ll-theme');styleEl.textContent='';return;}
+    var c=st,bg=norm(c.bg,'#000000'),pn=norm(c.pn,'#111111'),ac=norm(c.ac,'#e5e5e5'),tx=norm(c.tx,'#ffffff');
+    var w=wall(c),d=Math.max(0,Math.min(90,+c.dim||0))/100;
+    var vars='--background-color:'+bg+' !important;--surface-color:'+pn+' !important;--border-color:'+rgba(tx,.12)+' !important;--primary-color:'+ac+' !important;--primary-hover:'+mix(ac,'#000000',.2)+' !important;--secondary-color:'+rot(ac,45)+' !important;--text-color:'+tx+' !important;--text-muted:'+mix(tx,bg,.42)+' !important;--charcoal-color:'+tx+' !important;';
+    var bgimg=w?'linear-gradient(rgba(0,0,0,'+d+'),rgba(0,0,0,'+d+')),url("'+w+'")':'none';
+    var S='html.ll-theme.ll-theme.ll-theme';
+    styleEl.textContent=S+','+S+'[data-theme]{'+vars+'--ll-bgimg:'+bgimg+';}'+
+      S+'{background-color:'+bg+' !important;background-image:'+bgimg+' !important;background-size:cover !important;background-position:center !important;background-attachment:fixed !important;background-repeat:no-repeat !important;}'+
+      S+'::before{background-color:'+bg+' !important;background-image:'+bgimg+' !important;background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important;}'+
+      S+' h1.bg-clip-text{background-image:linear-gradient(to right,var(--primary-color),var(--secondary-color)) !important;}';
+    root.classList.add('ll-theme');
+  }
+  function save(){LS.set(KEY,st);}
+
+  var ids={bg:'tv-bg',pn:'tv-pn',ac:'tv-ac',tx:'tv-tx'};
+  function fill(){
+    var c=cur();
+    Object.keys(ids).forEach(function(k){var e=$(ids[k]);if(e)e.value=norm(c[k],'#000000');});
+    var u=$('tv-url');if(u)u.value=img?'':(c.url||'');
+    var dm=$('tv-dim');if(dm)dm.value=(c.dim==null?40:c.dim);
+    var f=$('tv-file');if(f&&!img)f.value='';
+    markPre();
+  }
+  function markPre(){
+    var c=cur();
+    Array.prototype.forEach.call(document.querySelectorAll('#tv-presets .tv-pre'),function(b){
+      var p=PRE[+b.getAttribute('data-i')];
+      b.classList.toggle('on',!!st&&p[1]===norm(c.bg,'')&&p[2]===norm(c.pn,'')&&p[3]===norm(c.ac,'')&&p[4]===norm(c.tx,''));
+    });
+  }
+  function change(patch){
+    var c=cur();st={bg:c.bg,pn:c.pn,ac:c.ac,tx:c.tx,dim:c.dim==null?40:c.dim,url:c.url||''};
+    for(var k in patch)st[k]=patch[k];
+    apply();save();markPre();
+  }
+
+  /* presets */
+  var pb=$('tv-presets');
+  PRE.forEach(function(p,i){
+    var b=document.createElement('button');b.type='button';b.className='tv-pre';b.setAttribute('data-i',i);
+    b.style.background=p[2];b.style.color=p[4];
+    b.innerHTML='<i style="background:'+p[3]+'"></i>'+p[0];
+    b.addEventListener('click',function(){change({bg:p[1],pn:p[2],ac:p[3],tx:p[4]});fill();});
+    pb.appendChild(b);
+  });
+  /* colors */
+  Object.keys(ids).forEach(function(k){var e=$(ids[k]);if(e)e.addEventListener('input',function(){var o={};o[k]=e.value;change(o);});});
+  /* wallpaper link */
+  var uT,ue=$('tv-url');
+  function setUrl(){
+    var v=ue.value.trim();
+    if(v&&!/^https?:\/\//i.test(v)){toast('Wallpaper link','Use a link that starts with https://');return;}
+    if(img){img='';try{localStorage.removeItem(IMG);}catch(e){}}
+    change({url:v});
+  }
+  if(ue){ue.addEventListener('input',function(){clearTimeout(uT);uT=setTimeout(setUrl,500);});ue.addEventListener('change',setUrl);}
+  /* upload */
+  var fe=$('tv-file');
+  if(fe)fe.addEventListener('change',function(){
+    var f=fe.files&&fe.files[0];if(!f)return;
+    var fr=new FileReader();
+    fr.onerror=function(){toast('Upload failed','Could not read that image.');};
+    fr.onload=function(){
+      var im=new Image();
+      im.onerror=function(){toast('Upload failed','That file is not a usable image.');};
+      im.onload=function(){
+        var k=Math.min(1,1920/Math.max(im.width,im.height)),cv=document.createElement('canvas');
+        cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));
+        cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+        var data=cv.toDataURL('image/jpeg',.82),ok=true;
+        try{localStorage.setItem(IMG,data);}catch(e){ok=false;}
+        img=data;
+        change({url:''});
+        if(ue)ue.value='';
+        if(!ok)toast('Wallpaper not saved','It is too large to keep in this browser, so it will reset on reload.');
+      };
+      im.src=fr.result;
+    };
+    fr.readAsDataURL(f);
+  });
+  /* darken */
+  var de=$('tv-dim');if(de)de.addEventListener('input',function(){change({dim:+de.value});});
+  /* remove wallpaper / reset */
+  $('tv-rmwall').addEventListener('click',function(){
+    img='';try{localStorage.removeItem(IMG);}catch(e){}
+    if(st)change({url:''});
+    fill();
+  });
+  $('tv-reset').addEventListener('click',function(){
+    st=null;img='';
+    try{localStorage.removeItem(KEY);localStorage.removeItem(IMG);}catch(e){}
+    apply();fill();
+    toast('Theme reset','Back to the default theme.');
+  });
+
+  /* open / close */
+  function closeThemes(){root.classList.remove('themes-open');view.classList.add('hidden');var b=$('sb-themes');if(b)b.classList.remove('active');}
+  function openThemes(){
+    fill();view.classList.remove('hidden');root.classList.add('themes-open');
+    Array.prototype.forEach.call(document.querySelectorAll('.sb-item[data-nav]'),function(it){it.classList.toggle('active',it.getAttribute('data-nav')==='themes');});
+  }
+  window.__openThemes=openThemes;window.__closeThemes=closeThemes;
+  $('tv-close').addEventListener('click',function(){var h=document.querySelector('.sb-item[data-nav="home"]');closeThemes();if(h)h.click();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&root.classList.contains('themes-open')&&!document.querySelector('dialog[open]'))$('tv-close').click();});
+
+  apply();
+})();
+
 /* start in OS mode when asked to */
 if(location.hash==='#os')enterOS();
-else if(LS.get('ll_auto_os',false)&&location.hash!=='#home'){history.replaceState(null,'',location.href.split('#')[0]+'#os');enterOS();}
 
 apply();
 })();
